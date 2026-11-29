@@ -157,18 +157,18 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
   return (
     <article className="mx-3 rounded-[28px] glass-surface overflow-visible">
       {/* Author Header */}
-      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3.5 overflow-visible">
+      <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-3 overflow-visible">
         <button
           type="button"
           onClick={() => onInspectCreator(post.authorId)}
-          className="flex items-center gap-4 min-w-0 text-left cursor-pointer group overflow-visible"
+          className="flex items-center gap-3 min-w-0 text-left cursor-pointer group overflow-visible"
         >
           <UserAvatar
             src={post.authorAvatar}
             alt={post.authorName}
             displayName={post.authorName || post.authorHandle}
             borderId={post.authorBorder}
-            className="w-9 h-9"
+            className="w-10 h-10"
           />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">

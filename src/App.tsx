@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase/auth';
 import { Globe, Heart, Lock, MessageCircle, Plus, Sparkles } from 'lucide-react';
 import { auth } from './lib/firebase';
+import { getStoredUserBorder, setStoredUserBorder } from './lib/auraBorders';
 import {
   createFirestoreComment,
   createFirestoreNotification,
@@ -20,6 +21,7 @@ import {
   recordFirestoreStoryView,
   saveUserPrivateOnly,
   saveUserProfile,
+  saveUserSelectedBorder,
   sendFirestoreMessage,
   subscribeToChats,
   subscribeToDiscoverableUsers,
@@ -108,6 +110,9 @@ export default function App() {
   const [optimisticMinViews, setOptimisticMinViews] = useState<Record<string, number>>({});
   const homeScrollRef = useRef<HTMLDivElement | null>(null);
   const countedViewsRef = useRef<Set<string>>(new Set());
+  // Tracks active or local-fallback selectedBorder writes so onSnapshot never reverts the user's choice
+  const pendingBorderRef = useRef<{ borderId: AuraBorderId; expiresAt: number } | null>(null);
+  const lockedLocalBorderRef = useRef<AuraBorderId | null>(null);
 
   const handleToggleMute = useCallback(() => {
     setIsMuted((prev) => !prev);
@@ -154,9 +159,15 @@ export default function App() {
             followingIds: [],
           };
           const resolvedEmail = existingProfile.email || fbUser.email || existingPriv.email || '';
+          const storedBorder = getStoredUserBorder(fbUser.uid);
+          const resolvedBorder =
+            existingProfile.selectedBorder !== 'none'
+              ? existingProfile.selectedBorder
+              : storedBorder || 'none';
           const syncedProfile: CreatorProfile = {
             ...existingProfile,
             email: resolvedEmail || undefined,
+            selectedBorder: resolvedBorder,
           };
           const syncedPriv: UserPrivateState = {
             ...existingPriv,
@@ -191,17 +202,37 @@ export default function App() {
       setRawCreators(users);
       const mine = users.find((u) => u.uid === currentUser.uid);
       if (mine) {
-        setCurrentUser((prev) =>
-          prev
-            ? {
-                ...prev,
-                email: mine.email || prev.email,
-                selectedBorder: mine.selectedBorder || prev.selectedBorder,
-                followersCount: mine.followersCount,
-                followingCount: mine.followingCount,
-              }
-            : mine,
-        );
+        setCurrentUser((prev) => {
+          if (!prev) return mine;
+
+          // Protect active optimistic update or local fallback from being reset by stale snapshot
+          const pending = pendingBorderRef.current;
+          const isPendingActive = Boolean(pending && Date.now() < pending.expiresAt);
+          if (pending && mine.selectedBorder === pending.borderId) {
+            pendingBorderRef.current = null;
+          }
+
+          let nextBorder: AuraBorderId = prev.selectedBorder;
+          if (lockedLocalBorderRef.current) {
+            nextBorder = lockedLocalBorderRef.current;
+          } else if (isPendingActive && pending) {
+            nextBorder = pending.borderId;
+          } else if (mine.selectedBorder !== 'none') {
+            nextBorder = mine.selectedBorder;
+            setStoredUserBorder(currentUser.uid, mine.selectedBorder);
+          } else {
+            const stored = getStoredUserBorder(currentUser.uid);
+            nextBorder = stored ?? prev.selectedBorder;
+          }
+
+          return {
+            ...prev,
+            email: mine.email || prev.email,
+            selectedBorder: nextBorder,
+            followersCount: mine.followersCount,
+            followingCount: mine.followingCount,
+          };
+        });
       }
     });
 
@@ -227,6 +258,8 @@ export default function App() {
   };
 
   const handleSignOut = async () => {
+    pendingBorderRef.current = null;
+    lockedLocalBorderRef.current = null;
     await signOut(auth);
     setCurrentUser(null);
     setPendingFirebaseUser(null);
@@ -640,7 +673,33 @@ export default function App() {
   const handleUpdateCurrentUser = async (updates: Partial<CreatorProfile>) => {
     if (!currentUser) return;
     const nextProfile: CreatorProfile = { ...currentUser, ...updates };
-    setCurrentUser(nextProfile);
+    const isBorderOnly =
+      updates.selectedBorder !== undefined && Object.keys(updates).length === 1;
+
+    if (updates.selectedBorder !== undefined) {
+      const nextBorder = updates.selectedBorder;
+      setStoredUserBorder(currentUser.uid, nextBorder);
+      pendingBorderRef.current = { borderId: nextBorder, expiresAt: Date.now() + 8000 };
+      lockedLocalBorderRef.current = null;
+      setCurrentUser(nextProfile);
+      setRawCreators((prev) =>
+        prev.map((c) => (c.uid === currentUser.uid ? { ...c, selectedBorder: nextBorder } : c)),
+      );
+
+      if (isBorderOnly) {
+        const syncedToFirestore = await saveUserSelectedBorder(currentUser.uid, nextBorder);
+        if (!syncedToFirestore) {
+          lockedLocalBorderRef.current = nextBorder;
+        } else {
+          pendingBorderRef.current = null;
+        }
+        showToast('Aura Border updated!');
+        return;
+      }
+    } else {
+      setCurrentUser(nextProfile);
+    }
+
     await saveUserProfile(nextProfile, userPrivate);
     showToast('Changes saved!');
   };

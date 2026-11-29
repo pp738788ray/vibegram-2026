@@ -58,13 +58,13 @@ export const AuraBorderSelector: React.FC<AuraBorderSelectorProps> = ({
               }`}
             >
               {/* Frame Visual Thumbnail Preview */}
-              <div className="w-[74px] h-[74px] flex items-center justify-center overflow-visible">
+              <div className="w-[70px] h-[70px] flex items-center justify-center overflow-visible">
                 <UserAvatar
                   src={previewAvatarUrl}
                   alt={border.name}
                   displayName={previewName}
                   borderId={border.id}
-                  className="w-9 h-9"
+                  className="w-13 h-13"
                 />
               </div>
 

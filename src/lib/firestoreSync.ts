@@ -14,8 +14,14 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
-import { normalizeAuraBorderId } from './auraBorders';
+import {
+  getStoredUserBorder,
+  isValidAuraBorderId,
+  normalizeAuraBorderId,
+  setStoredUserBorder,
+} from './auraBorders';
 import type {
+  AuraBorderId,
   ChatMessage,
   CommentItem,
   CreatorProfile,
@@ -38,6 +44,14 @@ function toMillis(ts: unknown): number {
 }
 
 function mapUserDoc(uid: string, data: Record<string, unknown>): CreatorProfile {
+  const firestoreBorder = isValidAuraBorderId(data.selectedBorder)
+    ? data.selectedBorder
+    : isValidAuraBorderId(data.auraBorder)
+      ? data.auraBorder
+      : null;
+  const fallbackStored =
+    !firestoreBorder && auth.currentUser?.uid === uid ? getStoredUserBorder(uid) : null;
+
   return {
     uid,
     email: String(data.email || '') || undefined,
@@ -48,9 +62,7 @@ function mapUserDoc(uid: string, data: Record<string, unknown>): CreatorProfile 
     avatarUrl: String(data.avatarUrl || ''),
     auraBadge: String(data.auraBadge || '⚡ Trendsetter'),
     auraBorder: (data.auraBorder as CreatorProfile['auraBorder']) || 'sunset',
-    selectedBorder: normalizeAuraBorderId(
-      typeof data.selectedBorder === 'string' ? data.selectedBorder : undefined,
-    ),
+    selectedBorder: firestoreBorder ?? fallbackStored ?? 'none',
     voiceBioUrl: String(data.voiceBioUrl || '') || undefined,
     voiceBioTranscript: String(data.voiceBioTranscript || ''),
     voiceBioDuration: Number(data.voiceBioDuration || 0),
@@ -157,6 +169,9 @@ export async function saveUserProfile(
 
     const resolvedEmail = clampString(profile.email || priv.email || auth.currentUser.email || '', 200);
 
+    const normalizedBorder = normalizeAuraBorderId(profile.selectedBorder);
+    setStoredUserBorder(profile.uid, normalizedBorder);
+
     const commonFields = {
       email: resolvedEmail,
       handle: cleanHandle,
@@ -166,7 +181,7 @@ export async function saveUserProfile(
       avatarUrl: (profile.avatarUrl || '').slice(0, 350000),
       auraBadge: clampString(profile.auraBadge || '⚡ Trendsetter', 40),
       auraBorder: profile.auraBorder || 'sunset',
-      selectedBorder: normalizeAuraBorderId(profile.selectedBorder),
+      selectedBorder: normalizedBorder,
       voiceBioUrl: (profile.voiceBioUrl || '').slice(0, 2000),
       voiceBioTranscript: clampString(profile.voiceBioTranscript, 240),
       voiceBioDuration: Math.max(0, Math.min(15, Number(profile.voiceBioDuration || 0))),
@@ -200,6 +215,44 @@ export async function saveUserProfile(
     });
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `${userPath} / ${privatePath}`);
+  }
+}
+
+/**
+ * Directly persists the user's selectedBorder to Firestore using setDoc(..., { merge: true })
+ * and mirrors it to localStorage so it never flickers or reverts to 'none'.
+ * Returns true if Firestore accepted the write, false if fallback localStorage-only mode was used.
+ */
+export async function saveUserSelectedBorder(
+  uid: string,
+  borderId: AuraBorderId,
+): Promise<boolean> {
+  const normalized = normalizeAuraBorderId(borderId);
+  setStoredUserBorder(uid, normalized);
+
+  if (!auth.currentUser || auth.currentUser.uid !== uid) return false;
+  const userRef = doc(db, 'users', uid);
+
+  try {
+    await setDoc(
+      userRef,
+      {
+        selectedBorder: normalized,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    );
+    return true;
+  } catch {
+    try {
+      await updateDoc(userRef, {
+        selectedBorder: normalized,
+        updatedAt: serverTimestamp(),
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 

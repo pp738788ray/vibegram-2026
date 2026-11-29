@@ -269,14 +269,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Hero Profile Header */}
       <div className="px-4 pt-5 pb-4 space-y-5">
-        <div className="flex items-center gap-5">
-          <div className="pl-5 pr-3 py-3 shrink-0 overflow-visible">
+        <div className="flex items-center gap-4">
+          <div className="p-2.5 ml-1 shrink-0 overflow-visible">
             <UserAvatar
               src={profile.avatarUrl}
               alt={profile.displayName}
               displayName={profile.displayName || profile.handle}
               borderId={profile.selectedBorder}
-              className="w-[74px] h-[74px]"
+              className="w-20 h-20"
             >
               {isOwnProfile && (
                 <button
@@ -284,7 +284,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   onClick={openEditProfileModal}
                   aria-label="Edit profile photo"
                   title="Edit Profile & Photo"
-                  className="absolute -bottom-1.5 -right-1.5 z-30 w-8 h-8 rounded-full vibe-gradient-bg text-white flex items-center justify-center shadow-[0_4px_14px_rgba(255,46,147,0.65)] border-2 border-[#050505] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                  className="absolute -bottom-1 -right-1 z-30 w-8 h-8 rounded-full vibe-gradient-bg text-white flex items-center justify-center shadow-[0_4px_14px_rgba(255,46,147,0.65)] border-2 border-[#050505] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                 >
                   <Camera className="w-3.5 h-3.5" />
                 </button>
