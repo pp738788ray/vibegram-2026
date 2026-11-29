@@ -402,15 +402,15 @@ const SparkSlide: React.FC<SparkSlideProps> = ({
             onClose?.();
             onInspectCreator(spark.authorId);
           }}
-          className="flex items-center gap-2.5 text-left cursor-pointer group"
+          className="flex items-center gap-3.5 pl-2 text-left cursor-pointer group overflow-visible"
         >
-          <div className="p-[1.5px] rounded-2xl vibe-capsule-ring">
-            <UserAvatar
-              src={spark.authorAvatar}
-              alt={spark.authorHandle}
-              className="w-10 h-10 rounded-[14.5px]"
-            />
-          </div>
+          <UserAvatar
+            src={spark.authorAvatar}
+            alt={spark.authorHandle}
+            displayName={spark.authorName || spark.authorHandle}
+            borderId={spark.authorBorder}
+            className="w-9 h-9"
+          />
           <div>
             <span className="block text-sm font-semibold text-white group-hover:text-[#FF6B35]">
               @{spark.authorHandle}

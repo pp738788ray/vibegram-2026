@@ -14,6 +14,7 @@
         "avatarUrl": { "type": "string", "maxLength": 350000 },
         "auraBadge": { "type": "string", "maxLength": 40 },
         "auraBorder": { "type": "string", "enum": ["sunset", "flame", "magenta", "violet", "aurora", "cyan", "emerald"] },
+        "selectedBorder": { "type": "string", "enum": ["none", "lightning-shield", "royal-wings", "flame-electricity", "pink-neon", "neon-cyber", "cosmic-arcane"] },
         "voiceBioUrl": { "type": "string", "maxLength": 2000 },
         "voiceBioTranscript": { "type": "string", "maxLength": 240 },
         "voiceBioDuration": { "type": "number" },

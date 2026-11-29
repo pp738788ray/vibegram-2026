@@ -48,6 +48,7 @@ import { SplashScreen } from './components/SplashScreen';
 import { PostViewerModal } from './components/PostViewerModal';
 import type {
   ActiveTab,
+  AuraBorderId,
   ChatThread,
   CommentItem,
   CreatorProfile,
@@ -195,6 +196,7 @@ export default function App() {
             ? {
                 ...prev,
                 email: mine.email || prev.email,
+                selectedBorder: mine.selectedBorder || prev.selectedBorder,
                 followersCount: mine.followersCount,
                 followingCount: mine.followingCount,
               }
@@ -250,24 +252,50 @@ export default function App() {
     [rawCreators, followingSet, innerCircleSet],
   );
 
+  const borderByUid = useMemo(() => {
+    const map: Record<string, AuraBorderId> = {};
+    rawCreators.forEach((c) => {
+      map[c.uid] = c.selectedBorder || 'none';
+    });
+    if (currentUser) {
+      map[currentUser.uid] = currentUser.selectedBorder || 'none';
+    }
+    return map;
+  }, [rawCreators, currentUser]);
+
+  const avatarByUid = useMemo(() => {
+    const map: Record<string, string> = {};
+    rawCreators.forEach((c) => {
+      map[c.uid] = c.avatarUrl || '';
+    });
+    if (currentUser) {
+      map[currentUser.uid] = currentUser.avatarUrl || '';
+    }
+    return map;
+  }, [rawCreators, currentUser]);
+
   const posts = useMemo(
     () =>
       rawPosts.map((p) => ({
         ...p,
+        authorAvatar: avatarByUid[p.authorId] ?? p.authorAvatar,
+        authorBorder: borderByUid[p.authorId] || p.authorBorder || 'none',
         views: Math.max(p.views, optimisticMinViews[p.id] || 0),
         isLiked: likedSet.has(p.id),
         isBookmarked: bookmarkSet.has(p.id),
       })),
-    [rawPosts, optimisticMinViews, likedSet, bookmarkSet],
+    [rawPosts, avatarByUid, borderByUid, optimisticMinViews, likedSet, bookmarkSet],
   );
 
   const stories = useMemo(
     () =>
       rawStories.map((s) => ({
         ...s,
+        authorAvatar: avatarByUid[s.authorId] ?? s.authorAvatar,
+        authorBorder: borderByUid[s.authorId] || s.authorBorder || 'none',
         isSeen: seenStoryIds.has(s.id),
       })),
-    [rawStories, seenStoryIds],
+    [rawStories, avatarByUid, borderByUid, seenStoryIds],
   );
 
   const chats = useMemo<ChatThread[]>(() => {
@@ -286,6 +314,7 @@ export default function App() {
           avatarUrl: '',
           auraBadge: '⚡ Trendsetter',
           auraBorder: 'sunset',
+          selectedBorder: 'none',
           voiceBioTranscript: '',
           voiceBioDuration: 0,
           voiceBioWaveform: [],
@@ -1060,6 +1089,7 @@ export default function App() {
                 <CommentDrawer
                   post={activeCommentPost}
                   currentUser={currentUser}
+                  borderByUid={borderByUid}
                   onClose={() => setActiveCommentPostId(null)}
                   onAddComment={handleAddComment}
                   onDeleteComment={handleDeleteComment}
@@ -1097,6 +1127,7 @@ export default function App() {
                 <ActivityModal
                   notifications={notifications}
                   posts={posts}
+                  borderByUid={borderByUid}
                   onClose={() => setActivityOpen(false)}
                   onMarkAllRead={handleMarkAllNotificationsRead}
                   onOpenPost={handleOpenPostViewer}

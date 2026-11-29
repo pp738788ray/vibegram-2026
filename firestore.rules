@@ -49,7 +49,7 @@ service cloud.firestore {
       ])
       && data.keys().hasOnly([
         'uid', 'email', 'handle', 'displayName', 'bio', 'location', 'avatarUrl', 'auraBadge',
-        'auraBorder', 'voiceBioUrl', 'voiceBioTranscript', 'voiceBioDuration', 'voiceBioWaveform',
+        'auraBorder', 'selectedBorder', 'voiceBioUrl', 'voiceBioTranscript', 'voiceBioDuration', 'voiceBioWaveform',
         'followersCount', 'followingCount', 'sparksCount', 'isDiscoverable', 'createdAt', 'updatedAt'
       ])
       && isValidId(data.uid)
@@ -61,6 +61,7 @@ service cloud.firestore {
       && data.avatarUrl is string && data.avatarUrl.size() <= 350000
       && data.auraBadge is string && data.auraBadge.size() <= 40
       && data.auraBorder in ['sunset', 'flame', 'magenta', 'violet', 'aurora', 'cyan', 'emerald']
+      && (!('selectedBorder' in data) || data.selectedBorder in ['none', 'lightning-shield', 'royal-wings', 'flame-electricity', 'pink-neon', 'neon-cyber', 'cosmic-arcane'])
       && data.voiceBioUrl is string && data.voiceBioUrl.size() <= 2000
       && data.voiceBioTranscript is string && data.voiceBioTranscript.size() <= 240
       && data.voiceBioDuration is number && data.voiceBioDuration >= 0 && data.voiceBioDuration <= 15
@@ -233,7 +234,7 @@ service cloud.firestore {
         && (
           (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
             'email', 'handle', 'displayName', 'bio', 'location', 'avatarUrl', 'auraBadge',
-            'auraBorder', 'voiceBioUrl', 'voiceBioTranscript', 'voiceBioDuration', 'voiceBioWaveform',
+            'auraBorder', 'selectedBorder', 'voiceBioUrl', 'voiceBioTranscript', 'voiceBioDuration', 'voiceBioWaveform',
             'followingCount', 'sparksCount', 'isDiscoverable', 'updatedAt'
           ])) ||
           (!isOwner(userId)

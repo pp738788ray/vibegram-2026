@@ -105,6 +105,7 @@ export const StoryViewerModal: React.FC<StoryViewerModalProps> = ({
         handle: matched?.handle || uid.slice(0, 12),
         displayName: matched?.displayName || 'VibeGram Member',
         avatarUrl: matched?.avatarUrl || '',
+        selectedBorder: matched?.selectedBorder || 'none',
         liked: likedSet.has(uid),
       };
     });
@@ -243,15 +244,15 @@ export const StoryViewerModal: React.FC<StoryViewerModalProps> = ({
               onClose();
               onInspectCreator(story.authorId);
             }}
-            className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
+            className="flex items-center gap-3.5 pl-2 min-w-0 text-left cursor-pointer overflow-visible"
           >
-            <div className="p-[1.5px] rounded-full vibe-capsule-ring shrink-0">
-              <UserAvatar
-                src={story.authorAvatar}
-                alt={story.authorHandle}
-                className="w-9 h-9 rounded-full"
-              />
-            </div>
+            <UserAvatar
+              src={story.authorAvatar}
+              alt={story.authorHandle}
+              displayName={story.authorName || story.authorHandle}
+              borderId={story.authorBorder}
+              className="w-9 h-9"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-semibold text-white truncate">
@@ -357,6 +358,8 @@ export const StoryViewerModal: React.FC<StoryViewerModalProps> = ({
                         key={v.uid}
                         src={v.avatarUrl}
                         alt={v.handle}
+                        displayName={v.displayName || v.handle}
+                        showBorder={false}
                         className="w-6 h-6 rounded-full ring-2 ring-black"
                       />
                     ))}
@@ -496,11 +499,13 @@ export const StoryViewerModal: React.FC<StoryViewerModalProps> = ({
                         }}
                         className="w-full rounded-2xl glass-surface p-3 flex items-center justify-between gap-3 hover:bg-white/[0.09] transition-colors cursor-pointer text-left"
                       >
-                        <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex items-center gap-4 pl-2 min-w-0">
                           <UserAvatar
                             src={viewer.avatarUrl}
                             alt={viewer.displayName}
-                            className="w-10 h-10 rounded-full shrink-0"
+                            displayName={viewer.displayName || viewer.handle}
+                            borderId={viewer.selectedBorder}
+                            className="w-9 h-9"
                           />
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-white truncate">

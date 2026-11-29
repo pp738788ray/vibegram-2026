@@ -82,16 +82,19 @@ export const DirectMessagesModal: React.FC<DirectMessagesModalProps> = ({
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
-              <div className="relative shrink-0">
+              <div className="pl-1.5 shrink-0 overflow-visible">
                 <UserAvatar
                   src={activeThread.participant.avatarUrl}
                   alt={activeThread.participant.displayName}
-                  className="w-10 h-10 rounded-2xl"
-                />
-                <span
-                  className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full vibe-gradient-bg ring-2 ring-[#08080C]"
-                  title="Active"
-                />
+                  displayName={activeThread.participant.displayName || activeThread.participant.handle}
+                  borderId={activeThread.participant.selectedBorder}
+                  className="w-9 h-9"
+                >
+                  <span
+                    className="absolute -bottom-0.5 -right-0.5 z-30 w-3 h-3 rounded-full vibe-gradient-bg ring-2 ring-[#08080C]"
+                    title="Active"
+                  />
+                </UserAvatar>
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-white truncate">
@@ -150,12 +153,14 @@ export const DirectMessagesModal: React.FC<DirectMessagesModalProps> = ({
                 key={thread.id}
                 type="button"
                 onClick={() => setActiveThreadId(thread.id)}
-                className="w-full rounded-2xl glass-surface p-3.5 flex items-center gap-3.5 text-left hover:bg-white/[0.09] active:scale-[0.99] transition-all cursor-pointer"
+                className="w-full rounded-2xl glass-surface p-3.5 pl-5 flex items-center gap-4 text-left hover:bg-white/[0.09] active:scale-[0.99] transition-all cursor-pointer"
               >
                 <UserAvatar
                   src={thread.participant.avatarUrl}
                   alt={thread.participant.displayName}
-                  className="w-12 h-12 rounded-2xl shrink-0"
+                  displayName={thread.participant.displayName || thread.participant.handle}
+                  borderId={thread.participant.selectedBorder}
+                  className="w-10 h-10"
                 />
 
                 <div className="flex-1 min-w-0">

@@ -3,11 +3,12 @@ import { motion } from 'motion/react';
 import { Bell, Heart, MessageCircle, UserPlus, X } from 'lucide-react';
 import { formatRelativeTime } from '../lib/utils';
 import { UserAvatar } from './UserAvatar';
-import type { NotificationItem, PostItem } from '../types';
+import type { AuraBorderId, NotificationItem, PostItem } from '../types';
 
 interface ActivityModalProps {
   notifications: NotificationItem[];
   posts: PostItem[];
+  borderByUid?: Record<string, AuraBorderId>;
   onClose: () => void;
   onMarkAllRead: () => void;
   onOpenPost: (post: PostItem) => void;
@@ -17,6 +18,7 @@ interface ActivityModalProps {
 export const ActivityModal: React.FC<ActivityModalProps> = ({
   notifications,
   posts,
+  borderByUid = {},
   onClose,
   onMarkAllRead,
   onOpenPost,
@@ -35,20 +37,20 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
   const getBadgeIcon = (type: NotificationItem['type']) => {
     if (type === 'follow') {
       return (
-        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#7B2CBF] border-2 border-[#08080D] flex items-center justify-center">
+        <span className="absolute -bottom-1 -right-1 z-30 w-5 h-5 rounded-full bg-[#7B2CBF] border-2 border-[#08080D] flex items-center justify-center">
           <UserPlus className="w-2.5 h-2.5 text-white" />
         </span>
       );
     }
     if (type === 'comment') {
       return (
-        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#FF6B35] border-2 border-[#08080D] flex items-center justify-center">
+        <span className="absolute -bottom-1 -right-1 z-30 w-5 h-5 rounded-full bg-[#FF6B35] border-2 border-[#08080D] flex items-center justify-center">
           <MessageCircle className="w-2.5 h-2.5 text-white fill-white" />
         </span>
       );
     }
     return (
-      <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#FF2E93] border-2 border-[#08080D] flex items-center justify-center">
+      <span className="absolute -bottom-1 -right-1 z-30 w-5 h-5 rounded-full bg-[#FF2E93] border-2 border-[#08080D] flex items-center justify-center">
         <Heart className="w-2.5 h-2.5 text-white fill-white" />
       </span>
     );
@@ -110,20 +112,21 @@ export const ActivityModal: React.FC<ActivityModalProps> = ({
                     onInspectCreator(notif.senderId);
                   }
                 }}
-                className={`w-full rounded-2xl p-3.5 flex items-center gap-3.5 text-left transition-all cursor-pointer active:scale-[0.99] ${
+                className={`w-full rounded-2xl p-3.5 pl-5 flex items-center gap-4 text-left transition-all cursor-pointer active:scale-[0.99] ${
                   notif.read
                     ? 'glass-surface hover:bg-white/[0.09]'
                     : 'bg-[#FF2E93]/10 border border-[#FF2E93]/30 hover:bg-[#FF2E93]/15'
                 }`}
               >
-                <div className="relative shrink-0">
-                  <UserAvatar
-                    src={notif.senderAvatar}
-                    alt={notif.senderName}
-                    className="w-11 h-11 rounded-2xl"
-                  />
+                <UserAvatar
+                  src={notif.senderAvatar}
+                  alt={notif.senderName}
+                  displayName={notif.senderName || notif.senderHandle}
+                  borderId={borderByUid[notif.senderId]}
+                  className="w-10 h-10"
+                >
                   {getBadgeIcon(notif.type)}
-                </div>
+                </UserAvatar>
 
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] text-zinc-200 leading-snug">

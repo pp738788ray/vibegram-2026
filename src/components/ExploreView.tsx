@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Eye, Heart, MessageSquare, Play, Search, UserCheck, UserPlus, X } from 'lucide-react';
-import { formatCount, getAuraBorderStyle } from '../lib/utils';
+import { formatCount } from '../lib/utils';
 import { SafeImage } from './SafeImage';
 import { UserAvatar } from './UserAvatar';
 import type { CreatorProfile, MoodFilter, PostItem } from '../types';
@@ -131,26 +131,24 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </div>
           ) : (
             <div className="space-y-2.5">
-              {filteredCreators.map((creator) => {
-                const aura = getAuraBorderStyle(creator.auraBorder);
-                return (
-                  <div
-                    key={creator.uid}
-                    className="rounded-2xl glass-surface p-3 flex items-center justify-between gap-3"
+              {filteredCreators.map((creator) => (
+                <div
+                  key={creator.uid}
+                  className="rounded-2xl glass-surface p-3 flex items-center justify-between gap-3"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onInspectCreator(creator.uid)}
+                    className="flex items-center gap-4 pl-2 min-w-0 text-left flex-1 cursor-pointer group overflow-visible"
                   >
-                    <button
-                      type="button"
-                      onClick={() => onInspectCreator(creator.uid)}
-                      className="flex items-center gap-3 min-w-0 text-left flex-1 cursor-pointer group"
-                    >
-                      <div className={`p-[1.5px] rounded-2xl shrink-0 ${aura.ring}`}>
-                        <UserAvatar
-                          src={creator.avatarUrl}
-                          alt={creator.displayName}
-                          className="w-11 h-11 rounded-[14.5px]"
-                        />
-                      </div>
-                      <div className="min-w-0">
+                    <UserAvatar
+                      src={creator.avatarUrl}
+                      alt={creator.displayName}
+                      displayName={creator.displayName || creator.handle}
+                      borderId={creator.selectedBorder}
+                      className="w-10 h-10"
+                    />
+                    <div className="min-w-0">
                         <span className="block text-sm font-semibold text-white group-hover:text-[#FF6B35] truncate">
                           @{creator.handle}
                         </span>
@@ -197,10 +195,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                           </>
                         )}
                       </button>
-                    </div>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           )}
         </section>

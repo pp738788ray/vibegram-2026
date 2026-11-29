@@ -84,15 +84,15 @@ export const PostViewerModal: React.FC<PostViewerModalProps> = ({
               onClose();
               onInspectCreator(post.authorId);
             }}
-            className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group"
+            className="flex items-center gap-3.5 pl-1.5 min-w-0 text-left cursor-pointer group overflow-visible"
           >
-            <div className="p-[1.5px] rounded-xl vibe-capsule-ring shrink-0">
-              <UserAvatar
-                src={post.authorAvatar}
-                alt={post.authorName}
-                className="w-9 h-9 rounded-[10.5px]"
-              />
-            </div>
+            <UserAvatar
+              src={post.authorAvatar}
+              alt={post.authorName}
+              displayName={post.authorName || post.authorHandle}
+              borderId={post.authorBorder}
+              className="w-9 h-9"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-semibold text-white group-hover:text-[#FF6B35] truncate">

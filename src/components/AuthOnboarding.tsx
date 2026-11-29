@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Check, Lock, Mail, Mic, Sparkles } from 'lucide-react';
+import { ArrowRight, Lock, Mail, Mic, Sparkles } from 'lucide-react';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -10,21 +10,15 @@ import {
 import { auth, createGoogleProvider, popupResolver } from '../lib/firebase';
 import { saveUserProfile } from '../lib/firestoreSync';
 import { generateWaveform } from '../lib/audio';
-import { getAuraBorderStyle, sanitizeHandle } from '../lib/utils';
+import { sanitizeHandle } from '../lib/utils';
+import { AuraBorderSelector } from './AuraBorderSelector';
 import { UserAvatar } from './UserAvatar';
-import type { AuraBorder, CreatorProfile, UserPrivateState } from '../types';
+import type { AuraBorderId, CreatorProfile, UserPrivateState } from '../types';
 
 interface AuthOnboardingProps {
   pendingFirebaseUser: FirebaseUser | null;
   onComplete: (profile: CreatorProfile, priv: UserPrivateState) => void;
 }
-
-const AURA_OPTIONS: { id: AuraBorder; name: string }[] = [
-  { id: 'sunset', name: 'Sunset' },
-  { id: 'flame', name: 'Flame' },
-  { id: 'magenta', name: 'Pink' },
-  { id: 'violet', name: 'Violet' },
-];
 
 const AURA_BADGES = [
   '⚡ Trendsetter',
@@ -49,7 +43,7 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({
   const [bio, setBio] = useState<string>('');
   const [location, setLocation] = useState<string>('');
   const [auraBadge, setAuraBadge] = useState<string>(AURA_BADGES[0]);
-  const [auraBorder, setAuraBorder] = useState<AuraBorder>('sunset');
+  const [selectedBorder, setSelectedBorder] = useState<AuraBorderId>('none');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const signingInRef = useRef(false);
@@ -187,7 +181,8 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({
         location: location.trim(),
         avatarUrl: activeUser.photoURL || '',
         auraBadge,
-        auraBorder,
+        auraBorder: 'sunset',
+        selectedBorder,
         voiceBioUrl: '',
         voiceBioTranscript: '',
         voiceBioDuration: 0,
@@ -212,8 +207,6 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({
       setIsLoading(false);
     }
   };
-
-  const auraStyle = getAuraBorderStyle(auraBorder);
 
   return (
     <div className="relative h-full w-full flex flex-col justify-between overflow-y-auto no-scrollbar bg-[#050505] px-6 py-7">
@@ -406,17 +399,19 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({
           className="relative z-10 my-auto py-4 space-y-5"
         >
           <div className="flex flex-col items-center gap-3 text-center">
-            <div className={`p-[3px] rounded-[28px] ${auraStyle.ring} ${auraStyle.glow}`}>
+            <div className="py-3 overflow-visible">
               <UserAvatar
                 src={fbUser?.photoURL}
                 alt="Your profile"
-                className="w-20 h-20 rounded-[25px]"
+                displayName={displayName || handle || 'V'}
+                borderId={selectedBorder}
+                className="w-[74px] h-[74px]"
               />
             </div>
             <div>
               <h2 className="font-display text-2xl font-bold text-white">Create your profile</h2>
               <p className="text-xs text-zinc-400 mt-1">
-                Pick your VibeGram handle and sunset aura to get started.
+                Pick your VibeGram handle and 3D Aura Border to get started.
               </p>
             </div>
           </div>
@@ -497,30 +492,12 @@ export const AuthOnboarding: React.FC<AuthOnboardingProps> = ({
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <span className="text-xs font-medium text-zinc-300">Profile Aura Border</span>
-              <div className="grid grid-cols-4 gap-2">
-                {AURA_OPTIONS.map((opt) => {
-                  const style = getAuraBorderStyle(opt.id);
-                  const active = auraBorder === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setAuraBorder(opt.id)}
-                      className={`h-10 rounded-xl p-[1.5px] transition-all cursor-pointer ${
-                        active ? style.ring : 'bg-white/10'
-                      }`}
-                    >
-                      <div className="w-full h-full rounded-[10.5px] bg-[#0B0B0F] flex items-center justify-center gap-1 text-[11px] font-medium text-zinc-200">
-                        {active && <Check className="w-3 h-3 text-[#FF6B35]" />}
-                        <span>{opt.name}</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <AuraBorderSelector
+              selectedBorder={selectedBorder}
+              previewAvatarUrl={fbUser?.photoURL}
+              previewName={displayName || handle || 'V'}
+              onSelect={setSelectedBorder}
+            />
           </div>
 
           {errorMsg && <p className="text-xs text-rose-400 text-center">{errorMsg}</p>}

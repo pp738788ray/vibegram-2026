@@ -2,6 +2,14 @@ export type Mood = 'Desi' | 'Music' | 'Chill' | 'Gaming' | 'Tech' | 'Aesthetic';
 export type MoodFilter = 'All' | Mood;
 export type FeedScope = 'public' | 'inner_circle';
 export type AuraBorder = 'sunset' | 'flame' | 'magenta' | 'violet' | 'aurora' | 'cyan' | 'emerald';
+export type AuraBorderId =
+  | 'none'
+  | 'lightning-shield'
+  | 'royal-wings'
+  | 'flame-electricity'
+  | 'pink-neon'
+  | 'neon-cyber'
+  | 'cosmic-arcane';
 export type ActiveTab = 'home' | 'explore' | 'sparks' | 'profile';
 
 export interface CreatorProfile {
@@ -14,6 +22,7 @@ export interface CreatorProfile {
   avatarUrl: string;
   auraBadge: string;
   auraBorder: AuraBorder;
+  selectedBorder: AuraBorderId;
   voiceBioUrl?: string;
   voiceBioTranscript: string;
   voiceBioDuration: number; // seconds, up to 10
@@ -41,6 +50,7 @@ export interface CommentItem {
   authorHandle: string;
   authorAvatar: string;
   authorAura?: string;
+  authorBorder?: AuraBorderId;
   type: 'text' | 'voice';
   text: string;
   audioUrl?: string;
@@ -56,6 +66,7 @@ export interface PostItem {
   authorName: string;
   authorAvatar: string;
   authorAura: string;
+  authorBorder?: AuraBorderId;
   mediaUrl: string;
   mediaType: 'image' | 'video';
   caption: string;
@@ -78,6 +89,7 @@ export interface StoryItem {
   authorName: string;
   authorAvatar: string;
   authorAura: string;
+  authorBorder?: AuraBorderId;
   mediaUrl: string;
   mediaType: 'image' | 'video';
   caption: string;

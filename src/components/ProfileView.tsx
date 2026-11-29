@@ -5,7 +5,6 @@ import {
   AtSign,
   Bookmark,
   Camera,
-  Check,
   Eye,
   Flame,
   Grid,
@@ -26,11 +25,12 @@ import {
 } from 'lucide-react';
 import { generateWaveform } from '../lib/audio';
 import { uploadAudioBlob, uploadMedia } from '../lib/cloudinary';
-import { formatAudioClock, formatCount, getAuraBorderStyle, sanitizeHandle } from '../lib/utils';
+import { formatAudioClock, formatCount, sanitizeHandle } from '../lib/utils';
+import { AuraBorderSelector } from './AuraBorderSelector';
 import { SafeImage } from './SafeImage';
 import { UserAvatar } from './UserAvatar';
 import { VoiceWavePlayer } from './VoiceWavePlayer';
-import type { AuraBorder, CreatorProfile, PostItem } from '../types';
+import type { CreatorProfile, PostItem } from '../types';
 
 interface ProfileViewProps {
   profile: CreatorProfile;
@@ -47,13 +47,6 @@ interface ProfileViewProps {
   onOpenPost: (post: PostItem) => void;
   onSignOut: () => void;
 }
-
-const AURA_BORDERS: { id: AuraBorder; label: string }[] = [
-  { id: 'sunset', label: 'Sunset' },
-  { id: 'flame', label: 'Flame' },
-  { id: 'magenta', label: 'Pink' },
-  { id: 'violet', label: 'Violet' },
-];
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
   profile,
@@ -219,7 +212,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     }, 250);
   };
 
-  const auraStyle = getAuraBorderStyle(profile.auraBorder);
   const userPosts = posts.filter((p) => p.authorId === profile.uid);
   const userSparks = userPosts.filter((p) => p.mediaType === 'video');
   const gridItems =
@@ -277,26 +269,27 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* Hero Profile Header */}
       <div className="px-4 pt-5 pb-4 space-y-5">
-        <div className="flex items-center gap-4">
-          <div className="relative shrink-0">
-            <div className={`p-[3px] rounded-[30px] ${auraStyle.ring} ${auraStyle.glow}`}>
-              <UserAvatar
-                src={profile.avatarUrl}
-                alt={profile.displayName}
-                className="w-20 h-20 rounded-[27px]"
-              />
-            </div>
-            {isOwnProfile && (
-              <button
-                type="button"
-                onClick={openEditProfileModal}
-                aria-label="Edit profile photo"
-                title="Edit Profile & Photo"
-                className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full vibe-gradient-bg text-white flex items-center justify-center shadow-lg hover:brightness-110 active:scale-95 transition-all cursor-pointer"
-              >
-                <Camera className="w-4 h-4" />
-              </button>
-            )}
+        <div className="flex items-center gap-5">
+          <div className="pl-5 pr-3 py-3 shrink-0 overflow-visible">
+            <UserAvatar
+              src={profile.avatarUrl}
+              alt={profile.displayName}
+              displayName={profile.displayName || profile.handle}
+              borderId={profile.selectedBorder}
+              className="w-[74px] h-[74px]"
+            >
+              {isOwnProfile && (
+                <button
+                  type="button"
+                  onClick={openEditProfileModal}
+                  aria-label="Edit profile photo"
+                  title="Edit Profile & Photo"
+                  className="absolute -bottom-1.5 -right-1.5 z-30 w-8 h-8 rounded-full vibe-gradient-bg text-white flex items-center justify-center shadow-[0_4px_14px_rgba(255,46,147,0.65)] border-2 border-[#050505] hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </UserAvatar>
           </div>
 
           <div className="flex-1 grid grid-cols-3 gap-2 text-center">
@@ -402,32 +395,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           )}
         </div>
 
-        {/* Own Profile Border Picker OR Other User Follow/Message */}
+        {/* Own Profile 3D Aura Border Selector OR Other User Follow/Message */}
         {isOwnProfile ? (
-          <div className="space-y-2">
-            <span className="text-[11px] font-medium text-zinc-400">Profile Aura Border</span>
-            <div className="grid grid-cols-4 gap-2">
-              {AURA_BORDERS.map((b) => {
-                const st = getAuraBorderStyle(b.id);
-                const selected = profile.auraBorder === b.id;
-                return (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => void onUpdateProfile({ auraBorder: b.id })}
-                    className={`h-9 rounded-xl p-[1.5px] cursor-pointer ${
-                      selected ? st.ring : 'bg-white/10'
-                    }`}
-                  >
-                    <div className="w-full h-full rounded-[10.5px] bg-[#0B0B10] flex items-center justify-center gap-1 text-[11px] font-medium text-zinc-200">
-                      {selected && <Check className="w-3 h-3 text-[#FF6B35]" />}
-                      {b.label}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <AuraBorderSelector
+            selectedBorder={profile.selectedBorder}
+            previewAvatarUrl={profile.avatarUrl}
+            previewName={profile.displayName || profile.handle}
+            onSelect={(borderId) => void onUpdateProfile({ selectedBorder: borderId })}
+          />
         ) : (
           <div className="grid grid-cols-2 gap-2.5">
             <button
@@ -538,11 +513,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   key={c.uid}
                   className="rounded-2xl glass-surface p-3 flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-4 pl-2 min-w-0">
                     <UserAvatar
                       src={c.avatarUrl}
                       alt={c.handle}
-                      className="w-10 h-10 rounded-xl shrink-0"
+                      displayName={c.displayName || c.handle}
+                      borderId={c.selectedBorder}
+                      className="w-9 h-9"
                     />
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-white truncate">@{c.handle}</p>
@@ -692,24 +669,25 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
               <div className="flex-1 overflow-y-auto no-scrollbar p-5 space-y-4">
                 {/* Profile Picture Upload */}
-                <div className="flex flex-col items-center gap-2.5">
-                  <div className="relative">
-                    <div className={`p-[3px] rounded-[30px] ${auraStyle.ring}`}>
-                      <UserAvatar
-                        src={editAvatarUrl}
-                        alt={editName || profile.displayName}
-                        className="w-22 h-22 rounded-[27px]"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isUploadingAvatar}
-                      onClick={() => modalAvatarInputRef.current?.click()}
-                      aria-label="Upload new profile picture"
-                      className="absolute -bottom-1 -right-1 w-9 h-9 rounded-full vibe-gradient-bg text-white flex items-center justify-center shadow-lg cursor-pointer disabled:opacity-50"
+                <div className="flex flex-col items-center gap-3 pt-4 pb-1">
+                  <div className="relative overflow-visible">
+                    <UserAvatar
+                      src={editAvatarUrl}
+                      alt={editName || profile.displayName}
+                      displayName={editName || profile.displayName || profile.handle}
+                      borderId={profile.selectedBorder}
+                      className="w-20 h-20"
                     >
-                      <Camera className="w-4 h-4" />
-                    </button>
+                      <button
+                        type="button"
+                        disabled={isUploadingAvatar}
+                        onClick={() => modalAvatarInputRef.current?.click()}
+                        aria-label="Upload new profile picture"
+                        className="absolute -bottom-1.5 -right-1.5 z-30 w-9 h-9 rounded-full vibe-gradient-bg text-white flex items-center justify-center shadow-[0_4px_14px_rgba(255,46,147,0.65)] border-2 border-[#0A0A10] cursor-pointer disabled:opacity-50"
+                      >
+                        <Camera className="w-4 h-4" />
+                      </button>
+                    </UserAvatar>
                     <input
                       ref={modalAvatarInputRef}
                       type="file"

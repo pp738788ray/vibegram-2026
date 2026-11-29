@@ -7,11 +7,12 @@ import { subscribeToComments } from '../lib/firestoreSync';
 import { formatAudioClock, formatRelativeTime } from '../lib/utils';
 import { UserAvatar } from './UserAvatar';
 import { VoiceWavePlayer } from './VoiceWavePlayer';
-import type { CommentItem, CreatorProfile, PostItem } from '../types';
+import type { AuraBorderId, CommentItem, CreatorProfile, PostItem } from '../types';
 
 interface CommentDrawerProps {
   post: PostItem;
   currentUser: CreatorProfile;
+  borderByUid?: Record<string, AuraBorderId>;
   onClose: () => void;
   onAddComment: (postId: string, comment: CommentItem) => Promise<void>;
   onDeleteComment: (postId: string, commentId: string) => Promise<void>;
@@ -22,6 +23,7 @@ const MAX_VOICE_SECONDS = 10;
 export const CommentDrawer: React.FC<CommentDrawerProps> = ({
   post,
   currentUser,
+  borderByUid = {},
   onClose,
   onAddComment,
   onDeleteComment,
@@ -239,11 +241,13 @@ export const CommentDrawer: React.FC<CommentDrawerProps> = ({
                 comment.authorId === currentUser.uid || post.authorId === currentUser.uid;
 
               return (
-                <div key={comment.id} className="flex items-start gap-3 group">
+                <div key={comment.id} className="flex items-start gap-3.5 pl-1.5 group">
                   <UserAvatar
                     src={comment.authorAvatar}
                     alt={comment.authorHandle}
-                    className="w-8 h-8 rounded-xl shrink-0 mt-0.5"
+                    displayName={comment.authorHandle}
+                    borderId={borderByUid[comment.authorId] || comment.authorBorder}
+                    className="w-8 h-8 mt-0.5"
                   />
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">

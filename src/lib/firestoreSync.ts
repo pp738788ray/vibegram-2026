@@ -14,6 +14,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import { normalizeAuraBorderId } from './auraBorders';
 import type {
   ChatMessage,
   CommentItem,
@@ -47,6 +48,9 @@ function mapUserDoc(uid: string, data: Record<string, unknown>): CreatorProfile 
     avatarUrl: String(data.avatarUrl || ''),
     auraBadge: String(data.auraBadge || '⚡ Trendsetter'),
     auraBorder: (data.auraBorder as CreatorProfile['auraBorder']) || 'sunset',
+    selectedBorder: normalizeAuraBorderId(
+      typeof data.selectedBorder === 'string' ? data.selectedBorder : undefined,
+    ),
     voiceBioUrl: String(data.voiceBioUrl || '') || undefined,
     voiceBioTranscript: String(data.voiceBioTranscript || ''),
     voiceBioDuration: Number(data.voiceBioDuration || 0),
@@ -161,7 +165,8 @@ export async function saveUserProfile(
       location: clampString(profile.location, 80),
       avatarUrl: (profile.avatarUrl || '').slice(0, 350000),
       auraBadge: clampString(profile.auraBadge || '⚡ Trendsetter', 40),
-      auraBorder: profile.auraBorder,
+      auraBorder: profile.auraBorder || 'sunset',
+      selectedBorder: normalizeAuraBorderId(profile.selectedBorder),
       voiceBioUrl: (profile.voiceBioUrl || '').slice(0, 2000),
       voiceBioTranscript: clampString(profile.voiceBioTranscript, 240),
       voiceBioDuration: Math.max(0, Math.min(15, Number(profile.voiceBioDuration || 0))),

@@ -155,21 +155,21 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
   const commentCount = Math.max(post.commentsCount, post.comments.length);
 
   return (
-    <article className="mx-3 rounded-[28px] glass-surface overflow-hidden">
+    <article className="mx-3 rounded-[28px] glass-surface overflow-visible">
       {/* Author Header */}
-      <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-3">
+      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3.5 overflow-visible">
         <button
           type="button"
           onClick={() => onInspectCreator(post.authorId)}
-          className="flex items-center gap-3 min-w-0 text-left cursor-pointer group"
+          className="flex items-center gap-4 min-w-0 text-left cursor-pointer group overflow-visible"
         >
-          <div className="p-[1.5px] rounded-2xl vibe-capsule-ring shrink-0">
-            <UserAvatar
-              src={post.authorAvatar}
-              alt={post.authorName}
-              className="w-10 h-10 rounded-[14.5px]"
-            />
-          </div>
+          <UserAvatar
+            src={post.authorAvatar}
+            alt={post.authorName}
+            displayName={post.authorName || post.authorHandle}
+            borderId={post.authorBorder}
+            className="w-9 h-9"
+          />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-sm font-semibold text-white group-hover:text-[#FF6B35] transition-colors truncate">
